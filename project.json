@@ -1,0 +1,403 @@
+{
+  "title": "Math Live Graph for macOS",
+  "general": {
+    "properties": {
+      "appearance": {
+        "text": "Appearance",
+        "type": "group",
+        "value": "",
+        "order": 0
+      },
+      "macmode": {
+        "text": "Wallpaper mode",
+        "type": "combo",
+        "value": "cinematic",
+        "order": 1,
+        "options": [
+          {
+            "value": "cinematic",
+            "label": "Cinematic"
+          },
+          {
+            "value": "classic",
+            "label": "Classic"
+          },
+          {
+            "value": "ambient",
+            "label": "Ambient"
+          },
+          {
+            "value": "orbit",
+            "label": "3D Orbit"
+          },
+          {
+            "value": "system",
+            "label": "System Monitor"
+          },
+          {
+            "value": "karaoke",
+            "label": "Karaoke"
+          }
+        ]
+      },
+      "preset": {
+        "text": "Response to music",
+        "type": "combo",
+        "value": "auto",
+        "order": 2,
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "calm",
+            "label": "Calm"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "wild",
+            "label": "Wild"
+          },
+          {
+            "value": "hardcore",
+            "label": "Hardcore"
+          }
+        ]
+      },
+      "macpalette": {
+        "text": "Match album colours",
+        "type": "bool",
+        "value": true,
+        "order": 3
+      },
+      "maccover": {
+        "text": "Show album covers",
+        "type": "bool",
+        "value": true,
+        "order": 4
+      },
+      "showmedia": {
+        "text": "Song title and progress",
+        "type": "bool",
+        "value": true,
+        "order": 5
+      },
+      "showclock": {
+        "text": "Show clock",
+        "type": "bool",
+        "value": true,
+        "order": 6
+      },
+      "clockstyle": {
+        "text": "Clock style",
+        "type": "combo",
+        "value": "auto",
+        "order": 7,
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "minimal",
+            "label": "Minimal"
+          },
+          {
+            "value": "editorial",
+            "label": "Editorial"
+          },
+          {
+            "value": "studio",
+            "label": "Studio"
+          },
+          {
+            "value": "dial",
+            "label": "Analog"
+          }
+        ]
+      },
+      "clock24": {
+        "text": "24-hour clock",
+        "type": "bool",
+        "value": true,
+        "order": 8
+      },
+      "showseconds": {
+        "text": "Seconds",
+        "type": "bool",
+        "value": true,
+        "order": 9
+      },
+      "showdate": {
+        "text": "Calendar date",
+        "type": "bool",
+        "value": true,
+        "order": 10
+      },
+      "sound": {
+        "text": "Music and motion",
+        "type": "group",
+        "value": "",
+        "order": 11
+      },
+      "maccinema": {
+        "text": "Cinematic scenes",
+        "type": "bool",
+        "value": true,
+        "order": 12
+      },
+      "floatingequations": {
+        "text": "Floating equations",
+        "type": "bool",
+        "value": true,
+        "order": 12.5
+      },
+      "macmouse": {
+        "text": "Follow pointer movement",
+        "type": "bool",
+        "value": true,
+        "order": 13
+      },
+      "macsystem": {
+        "text": "System Monitor graphs",
+        "type": "bool",
+        "value": true,
+        "order": 14
+      },
+      "macstats": {
+        "text": "Audio statistics",
+        "type": "bool",
+        "value": false,
+        "order": 15
+      },
+      "macreact": {
+        "text": "Response (%)",
+        "type": "slider",
+        "value": 100,
+        "order": 16,
+        "min": 0,
+        "max": 200
+      },
+      "intensity": {
+        "text": "Motion intensity (%)",
+        "type": "slider",
+        "value": 100,
+        "order": 17,
+        "min": 5,
+        "max": 200
+      },
+      "amplitude": {
+        "text": "Wave height (%)",
+        "type": "slider",
+        "value": 100,
+        "order": 18,
+        "min": 20,
+        "max": 250
+      },
+      "linewidth": {
+        "text": "Line thickness",
+        "type": "slider",
+        "value": 1.7,
+        "order": 19,
+        "min": 0.5,
+        "max": 5,
+        "fraction": true
+      },
+      "macpower": {
+        "text": "Performance",
+        "type": "combo",
+        "value": "auto",
+        "order": 20,
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "full",
+            "label": "Full quality"
+          },
+          {
+            "value": "eco",
+            "label": "Battery saver"
+          },
+          {
+            "value": "gaming",
+            "label": "Gaming mode"
+          }
+        ]
+      },
+      "photosensitivity": {
+        "text": "Motion sensitivity",
+        "type": "combo",
+        "value": "high",
+        "order": 21,
+        "options": [
+          {
+            "value": "low",
+            "label": "Standard"
+          },
+          {
+            "value": "high",
+            "label": "Gentler movement"
+          },
+          {
+            "value": "max",
+            "label": "Skip full scenes"
+          }
+        ]
+      },
+      "beatflashes": {
+        "text": "Bright flashes on beats (Standard motion only)",
+        "type": "bool",
+        "value": false,
+        "order": 21.5
+      },
+      "words": {
+        "text": "Lyrics and language",
+        "type": "group",
+        "value": "",
+        "order": 22
+      },
+      "lyrics": {
+        "text": "Look up lyrics with LRCLIB",
+        "type": "bool",
+        "value": true,
+        "order": 23
+      },
+      "mackaraoke": {
+        "text": "Bottom line in Cinematic and Karaoke",
+        "type": "bool",
+        "value": true,
+        "order": 24
+      },
+      "lyricsmotion": {
+        "text": "Animate lyrics",
+        "type": "bool",
+        "value": true,
+        "order": 25
+      },
+      "lyricsopacity": {
+        "text": "Lyric opacity (%)",
+        "type": "slider",
+        "value": 65,
+        "order": 26,
+        "min": 15,
+        "max": 100
+      },
+      "lyricslayout": {
+        "text": "Lyric layout",
+        "type": "combo",
+        "value": "words",
+        "order": 27,
+        "options": [
+          {
+            "value": "words",
+            "label": "Words"
+          },
+          {
+            "value": "line",
+            "label": "Line"
+          }
+        ]
+      },
+      "lyricsoffset": {
+        "text": "Timing offset in tenths of a second",
+        "type": "slider",
+        "value": 0,
+        "order": 28,
+        "min": -30,
+        "max": 30
+      },
+      "macarabicfont": {
+        "text": "Arabic typeface",
+        "type": "combo",
+        "value": "auto",
+        "order": 29,
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "calligraphy",
+            "label": "Calligraphy"
+          },
+          {
+            "value": "elegant",
+            "label": "Elegant"
+          },
+          {
+            "value": "modern",
+            "label": "Modern"
+          },
+          {
+            "value": "kufi",
+            "label": "Kufi"
+          }
+        ]
+      },
+      "maclyricfx": {
+        "text": "React to English and Arabic words",
+        "type": "bool",
+        "value": true,
+        "order": 30
+      },
+      "wordscenes": {
+        "text": "Draw shapes from lyrics",
+        "type": "bool",
+        "value": true,
+        "order": 31
+      },
+      "wordamount": {
+        "text": "Shape frequency",
+        "type": "combo",
+        "value": "often",
+        "order": 32,
+        "options": [
+          {
+            "value": "rare",
+            "label": "Rare"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "often",
+            "label": "Often"
+          },
+          {
+            "value": "max",
+            "label": "Frequent"
+          },
+          {
+            "value": "always",
+            "label": "Every match"
+          }
+        ]
+      },
+      "wordsize": {
+        "text": "Shape size (%)",
+        "type": "slider",
+        "value": 100,
+        "order": 33,
+        "min": 30,
+        "max": 130
+      },
+      "wordduration": {
+        "text": "Shape duration in seconds",
+        "type": "slider",
+        "value": 2.8,
+        "order": 34,
+        "min": 1,
+        "max": 6,
+        "fraction": true
+      }
+    }
+  }
+}

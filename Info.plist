@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Math Live Graph</string>
+	<key>CFBundleExecutable</key>
+	<string>MathLiveGraph</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.mohammadnatsheh.mathlivegraph.community</string>
+	<key>CFBundleName</key>
+	<string>Math Live Graph</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.9.2</string>
+	<key>CFBundleVersion</key>
+	<string>15</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Read Music and Spotify song metadata for the wallpaper lyrics and cover art.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Math Live Graph uses system audio to animate the wallpaper. No recordings are stored.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>System audio is captured through macOS ScreenCaptureKit to animate the wallpaper. No screen images are processed or stored.</string>
+</dict>
+</plist>

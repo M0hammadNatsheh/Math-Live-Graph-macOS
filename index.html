@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="M0hammadnatsheh">
+<title>Math Live Graph for macOS</title>
+<style>
+:root{color-scheme:dark;background:#080809;color:#eff3f8;font:500 clamp(11px,1.44vh,22px)/1.32 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;user-select:none}
+#wave{position:fixed;inset:0;width:100vw;height:100vh}
+#top{position:fixed;inset:3.7vh 0 auto;z-index:15;text-align:center;pointer-events:none}
+#clock{align-items:baseline;justify-content:center;font-size:min(10vh,14vw);font-weight:290;font-variant-numeric:tabular-nums;line-height:1.04;letter-spacing:-.045em}
+#clock small{color:var(--accent);font:500 .25em system-ui,sans-serif;letter-spacing:.02em;margin-inline-start:.42em}
+#top[data-style=studio] #clock{font-size:min(9.8vh,13vw);font-weight:440}
+#top[data-style=editorial] #clock{font-size:min(10.3vh,14vw);font-weight:410}
+#dial{width:10.9vh;height:10.9vh;display:none;margin:auto}
+#calendar{color:#b4bac7;margin-top:.75vh}
+#media{display:flex;justify-content:center;align-items:center;gap:.6em;margin-top:.5vh}
+#album-cover{display:none;width:1.65em;height:1.65em;object-fit:cover;border-radius:4px}
+#mtext{max-width:min(72vw,46em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+#bar{max-width:35vw;width:13em;background:#313438;margin:.6vh auto;height:1px}
+#bar i{display:block;height:1px;background:var(--accent)}
+</style>
+</head>
+<body>
+<canvas id="wave"></canvas>
+<div id="top">
+  <div id="clock"></div><canvas id="dial"></canvas>
+  <div id="calendar"></div>
+  <div id="media"><img id="album-cover" alt=""><span id="mtext" dir="auto"></span></div>
+  <div id="bar"><i></i></div>
+</div>
+<script src="player.js"></script>
+<script src="renderer.js"></script>
+<script src="wave-lines.js"></script>
+<script src="cinematic-space.js"></script>
+<script src="cinematic-code.js"></script>
+<script src="cinematic-creature.js"></script>
+<script src="cinematic.js"></script>
+<script src="mac-enhancements.js"></script>
+</body>
+</html>
