@@ -80,6 +80,33 @@
         "value": true,
         "order": 4
       },
+      "maccoverstyle": {
+        "text": "Album artwork",
+        "type": "combo",
+        "value": "photo",
+        "order": 4.1,
+        "options": [
+          {"value":"photo","label":"Sleeve and vinyl"},
+          {"value":"draw","label":"Line drawing"}
+        ]
+      },
+      "mactire": {
+        "text": "Show wheel",
+        "type": "bool",
+        "value": true,
+        "order": 4.2
+      },
+      "mactirewhen": {
+        "text": "When to show the wheel",
+        "type": "combo",
+        "value": "race",
+        "order": 4.3,
+        "options": [
+          {"value":"race","label":"Idle, Eurobeat and Initial D"},
+          {"value":"music","label":"Eurobeat and Initial D only"},
+          {"value":"energetic","label":"Idle and fast tracks"}
+        ]
+      },
       "showmedia": {
         "text": "Song title and progress",
         "type": "bool",
@@ -342,7 +369,7 @@
         ]
       },
       "maclyricfx": {
-        "text": "React to English and Arabic words",
+        "text": "React to English, Arabic, Russian and Japanese words",
         "type": "bool",
         "value": true,
         "order": 30

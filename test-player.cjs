@@ -55,8 +55,30 @@ async function run() {
   assert.equal(l.plainActive,true);assert.equal(l.cur.src.text,'local only');
   p.apply({lyrics:false});apple('Test9','disabled');start('Test9');
   assert.equal(calls.length,11);assert.equal(l.lines.length,0);assert.equal(l.plainActive,false);
+  // Synthetic fixtures exercise the same script switch in either direction.
+  registered.Status({enabled:false});
+  p.apply({lyrics:true});
+  const fullTitle='Test10 (feat. Пример Тест)';
+  for (const [artist,alias] of [['Snezhar','Снежар'],['Снежар','Snezhar']]) {
+    const first=calls.length;
+    registered.Properties({title:fullTitle,artist});timeline(1.1);
+    calls[first].resolve({ok:false,status:404});await settle();
+    await respond(first+1,[]);
+    const url=new URL(calls[first+2].url);
+    assert.equal(url.pathname,'/api/search');
+    assert.equal(url.searchParams.get('track_name'),fullTitle);
+    assert.equal(url.searchParams.get('artist_name'),alias);
+    const other={...row,trackName:fullTitle,artistName:alias};
+    await respond(first+2,[{...other,artistName:alias+'x',syncedLyrics:'[00:01.00]wrong'},
+      {...other,duration:104,syncedLyrics:'[00:01.00]wrong'},other]);
+    assert.equal(l.source,'lrclib');assert.equal(l.lines.length,4);
+  }
+  const first=calls.length;
+  registered.Properties({title:'Test11',artist:'Snezhar'});timeline(1.1);
+  await respond(first,{});await respond(first+1,[]);
+  assert.equal(calls.length,first+2);
   assert(calls.every(({url})=>url.startsWith('https://lrclib.net/api/') && !/private|local|phrase|override/.test(url)));
   assert.equal(storage.size,0);
-  console.log('PASS metadata, settings, timeline, pause/resume, cover, exact match, duration, missing/late lines, English/Arabic cues, offsets, stale response, Swift clock, local timed and plain lyrics');
+  console.log('PASS metadata, settings, timeline, pause/resume, cover, exact match, duration, missing/late lines, English/Arabic cues, offsets, stale response, Swift clock, local timed and plain lyrics, two-way artist aliases');
 }
 run().catch(err=>{console.error(err);process.exitCode=1});

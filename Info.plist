@@ -15,13 +15,17 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.9.2</string>
+	<string>2.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>15</string>
+	<string>17</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Math Live Graph for macOS by M0hammadnatsheh. Inspired by Hilua_Ghoest.</string>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>Optional voice indicators read the visible Discord voice list and call controls. Names stay on your Mac.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Read Music and Spotify song metadata for the wallpaper lyrics and cover art.</string>
 	<key>NSAudioCaptureUsageDescription</key>

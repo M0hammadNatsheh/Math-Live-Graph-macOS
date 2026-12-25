@@ -10,29 +10,17 @@
     return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
   }
   const disk=(ctx,x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()};
-  let patch=null;
+  let patch=null,pane=null;
 
-  // Crack an irregular glass pane from an off-centre impact point. Every polygon
-  // samples the same *current* signal, so the shards keep playing in flight.
-  function shatter(ctx,{W,H,p,ink,accent,light,background,seed,beat,e},alpha) {
-    const height=.43*H, top=(H-height)/2;
-    const frame=ctx.canvas;
-    if(!frame?.width||!frame.height||typeof document==='undefined')return;
-    if(!patch)patch=document.createElement('canvas');
-    const ratio=min(frame.width/W,3072/W);
-    const w=max(1,Math.round(W*ratio)),h=max(1,Math.round(height*ratio));
-    if(patch.width!==w||patch.height!==h){patch.width=w;patch.height=h}
-    const copy=patch.getContext('2d');
-    if(!copy)return;
-    copy.clearRect(0,0,w,h);
-    copy.drawImage(frame,0,frame.height*.285,frame.width,frame.height*.43,0,0,w,h);
+  // Share vertices between neighbouring fragments. Bake the crop rectangles
+  // and trajectories once per song / viewport, keeping the live frame dynamic.
+  function fracture(W,H,seed){
+    const unit=min(W,H),tiles=[];
     const rng=random(seed);
-    const ox=W*(.42+.16*rng()),oy=height*(.4+.2*rng());
-    const corners=[],rays=[],layers=[[],[],[],[]];
-    // Shared pane vertices and exact corners keep the assembled frame continuous.
-    for(const [x,y] of [[0,0],[W,0],[W,height],[0,height]])corners.push([x,y]);
+    const ox=W*(.42+.16*rng()),oy=H*(.4+.2*rng());
+    const corners=[[0,0],[W,0],[W,H],[0,H]],rays=[],layers=[[],[],[],[]];
     for(let i=0;i<4;i++){
-      const a=corners[i],b=corners[(i+1)%4],n=i%2?3:9;
+      const a=corners[i],b=corners[(i+1)%4],n=max(3,Math.round(12*(i%2?H:W)/(W+H)));
       for(let j=0;j<n;j++){
         const t=(j+(j?.5*rng()-.25:0))/n;
         rays.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
@@ -41,51 +29,84 @@
     for(const [x,y] of rays){
       const dx=x-ox,dy=y-oy;
       layers[0].push([ox,oy]);
-      for(const r of [.21+.12*rng(),.54+.22*rng()]){
-        const q=(rng()-.5)*.026;
+      // The inner fracture is round even on a wide monitor. Keep each
+      // displaced vertex inside its angular sector to avoid crossing edges.
+      const d=Math.hypot(dx,dy),inner=min(.33,(.123+.072*rng())*unit/d);
+      for(const r of [inner,.48+.25*rng()]){
+        const q=(rng()-.5)*.033*r*unit/d;
         layers[r<.4?1:2].push([ox+dx*r-q*dy,oy+dy*r+q*dx]);
       }
       layers[3].push([x,y]);
     }
-    const spread=fade(p,.155,.557)*(1-fade(p,.60,.927));
-    const cracks=fade(p,0,.125)*(1-fade(p,.887,1));
-    ctx.translate(0,top);
-    ctx.beginPath();ctx.rect(0,-.04*H,W,height+.08*H);ctx.clip();
-    if(spread>0){
-      ctx.globalAlpha=alpha*fade(spread,0,.065);
-      ctx.fillStyle=background;ctx.fillRect(0,0,W,height);
-    }
-    const show=fade(spread,0,.065);
     for(let r=2;r>=0;r--)for(let i=0;i<rays.length;i++){
       const j=(i+1)%rays.length;
       const poly=[layers[r][i],layers[r+1][i],layers[r+1][j],layers[r][j]];
       const x=(poly[0][0]+poly[1][0]+poly[2][0]+poly[3][0])/4;
       const y=(poly[0][1]+poly[1][1]+poly[2][1]+poly[3][1])/4;
-      const gain=spread*(.72+.52*rng())*(1+.08*beat);
-      const dx=gain*((x-ox)*.21+(rng()-.5)*W*.062);
-      const dy=gain*((y-oy)*.18+(rng()-.5)*H*.139+.032*H*sin(4.4*p));
-      const angle=(rng()-.5)*1.3*gain, tilt=.1+.71*rng();
-      const tint=rng()>.48?ink:accent;
-      const strength=cracks*fade(p,.016*r,.016*r+.115)*(.25+.53*rng());
+      let l=W,t=H,right=0,bottom=0;
+      for(const [px,py] of poly){
+        l=min(l,px);t=min(t,py);right=max(right,px);bottom=max(bottom,py);
+      }
+      const depth=.67+.52*rng(),delay=.032*r+.011*rng();
+      tiles.push({x,y,l,t,dw:right-l,dh:bottom-t,poly,delay,
+        dx:depth*((x-ox)*.145+(rng()-.5)*unit*.066),
+        dy:depth*((y-oy)*.145+(rng()-.5)*unit*.066),
+        turn:(rng()-.5)*.54*depth,tilt:.042+.125*rng(),
+        tint:rng()>.48,shine:.30+.32*rng(),phase:.26+.42*x/W+.055*rng()});
+    }
+    return {W,H,seed,tiles};
+  }
+
+  function shatter(ctx,{W,H,p,ink,accent,light,background,seed,beat,e,safe},alpha) {
+    const frame=ctx.canvas,unit=min(W,H);
+    if(!frame?.width||!frame.height||typeof document==='undefined')return;
+    if(!pane||pane.W!==W||pane.H!==H||pane.seed!==seed)pane=fracture(W,H,seed);
+    const ratio=min(frame.width/W,frame.height/H,3072/max(W,H));
+    const w=max(1,Math.round(W*ratio)),h=max(1,Math.round(H*ratio));
+    // Ease into the cropped copies while every pane still lines up exactly.
+    // Only then hide the uncut signal behind the widening gaps.
+    const mix=fade(p,.096,.142)*(1-fade(p,.91,.956));
+    const gaps=fade(p,.142,.192)*(1-fade(p,.84,.91));
+    if(mix>0){
+      if(!patch)patch=document.createElement('canvas');
+      if(patch.width!==w||patch.height!==h){patch.width=w;patch.height=h}
+      const copy=patch.getContext('2d');
+      if(!copy)return;
+      copy.globalCompositeOperation='copy';
+      copy.drawImage(frame,0,0,frame.width,frame.height,0,0,w,h);
+    }
+    ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    if(gaps>0){
+      ctx.globalAlpha=alpha*gaps;ctx.fillStyle=background;ctx.fillRect(0,0,W,H);
+    }
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const motion=safe?.63:1,glide=sin((p-.48)*7);
+    for(const tile of pane.tiles){
+      const {x,y,l,t,dw,dh,poly,delay}=tile;
+      // A propagating split, a slow turn in the air, then a soft magnetic
+      // return. Beats catch the bevels instead of jerking the pieces around.
+      const spread=motion*fade(p,.142+delay,.49+delay)*(1-fade(p,.52-delay*.5,.91-delay));
+      const glint=1-fade(Math.abs(p-tile.phase),0,.115);
+      const strength=alpha*fade(p,delay,delay+.072)*(1-fade(p,.90-delay,1-delay))*tile.shine;
+      const scale=1-tile.tilt*spread;
       ctx.save();
-      ctx.translate(x+dx,y+dy);ctx.rotate(angle);
-      ctx.scale(1-tilt*spread,1-.085*gain);ctx.translate(-x,-y);
+      ctx.translate(x+tile.dx*spread,y+(tile.dy+unit*(.012+.018*glide))*spread);
+      ctx.rotate(tile.turn*spread*(1+.31*glide));
+      ctx.scale(scale,scale);ctx.translate(-x,-y);
       ctx.beginPath();ctx.moveTo(...poly[0]);
       for(let k=1;k<4;k++)ctx.lineTo(...poly[k]);
       ctx.closePath();
-      if(show>0){
-        ctx.save();ctx.clip();ctx.globalAlpha=alpha*show;
-        // Crop the source to this shard, avoiding a full-screen texture draw for each pane.
-        const xs=poly.map(a=>a[0]),ys=poly.map(a=>a[1]);
-        const l=min(...xs),t=min(...ys),dw=max(...xs)-l,dh=max(...ys)-t;
-        if(dw>0&&dh>0)ctx.drawImage(patch,l*w/W,t*h/height,dw*w/W,dh*h/height,l,t,dw,dh);
+      if(mix>0&&dw>0&&dh>0){
+        ctx.save();ctx.clip();ctx.globalAlpha=alpha*mix;
+        ctx.drawImage(patch,l*w/W,t*h/H,dw*w/W,dh*h/H,l,t,dw,dh);
         ctx.restore();
       }
-      ctx.fillStyle=tint;ctx.globalAlpha=alpha*strength*(.054+.10*spread+.032*e);ctx.fill();
-      ctx.strokeStyle=tint;ctx.lineWidth=max(.75,H*.00093);
-      ctx.globalAlpha=alpha*strength;ctx.stroke();
+      const tint=tile.tint?ink:accent;
+      ctx.fillStyle=tint;ctx.globalAlpha=strength*spread*(.048+.052*glint+.025*e);ctx.fill();
+      ctx.strokeStyle=tint;ctx.lineWidth=max(.7,unit*.00078);
+      ctx.globalAlpha=strength*(.54+.23*spread);ctx.stroke();
       ctx.beginPath();ctx.moveTo(...poly[0]);ctx.lineTo(...poly[1]);
-      ctx.strokeStyle=light;ctx.globalAlpha=alpha*strength*.85;ctx.stroke();
+      ctx.strokeStyle=light;ctx.globalAlpha=strength*(.32+.57*glint+(safe?0:.09*beat));ctx.stroke();
       ctx.restore();
     }
   }

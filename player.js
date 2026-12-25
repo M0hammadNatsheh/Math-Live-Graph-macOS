@@ -10,6 +10,37 @@
   const titleKey = title => normalize(clean(title).replace(/[\[(](?:feat\.?|ft\.?|featuring)\s+[^)\]]+[)\]]/ig, ''));
   const artistKey = artist => normalize(clean(artist).split(/\s+(?:feat\.?|ft\.?|featuring)\s+/i)[0]);
 
+  // Some catalogs index the same artist in a different script. Only generate
+  // a Russian alias when the metadata supplies a Cyrillic hint. Require the
+  // spelling to round-trip before looking it up, keeping the full title intact.
+  const latin = ['a','b','v','g','d','e','yo','zh','z','i','y','k','l','m','n','o',
+    'p','r','s','t','u','f','kh','ts','ch','sh','shch','yu','ya'];
+  const cyrillic = Array.from('абвгдеёжзийклмнопрстуфхцчшщюя');
+  const toRussian = new Map(latin.map((key,i) => [key,cyrillic[i]]));
+  const toLatin = new Map(cyrillic.map((key,i) => [key,latin[i]]));
+  const syllables = new RegExp([...latin].sort((a,b) => b.length-a.length).join('|'), 'gi');
+  function transliterate(text, pattern, table) {
+    return text.replace(pattern, token => {
+      const replacement = table.get(token.toLowerCase());
+      if (!replacement) return token;
+      return token[0] === token[0].toLowerCase() ? replacement :
+        replacement[0].toUpperCase() + replacement.slice(1);
+    });
+  }
+  function artistAlias({title, artist}) {
+    const ru = /[а-яё]/i;
+    const toRu = text => transliterate(text, syllables, toRussian);
+    const toEn = text => transliterate(text, /[а-яё]/gi, toLatin);
+    if (ru.test(artist) && !/[a-z]/i.test(artist)) {
+      const alias = toEn(artist);
+      if (!ru.test(alias) && artistKey(toRu(alias)) === artistKey(artist)) return alias;
+    } else if (ru.test(title) && /^[a-z][a-z .'-]*$/i.test(artist)) {
+      const alias = toRu(artist);
+      if (!/[a-z]/i.test(alias) && artistKey(toEn(alias)) === artistKey(artist)) return alias;
+    }
+    return '';
+  }
+
   function lastCue(cues, seconds) {
     let lo = 0, hi = cues.length;
     while (lo < hi) {
@@ -106,9 +137,13 @@
   }
 
   async function findLyrics(track, current) {
-    const query = 'track_name=' + encodeURIComponent(track.title) +
-      '&artist_name=' + encodeURIComponent(track.artist);
-    const requests = ['get?' + query + '&duration=' + Math.round(track.duration), 'search?' + query];
+    const query = artist => 'track_name=' + encodeURIComponent(track.title) +
+      '&artist_name=' + encodeURIComponent(artist);
+    const original = query(track.artist);
+    const requests = ['get?' + original + '&duration=' + Math.round(track.duration), 'search?' + original];
+    const alias = artistAlias(track);
+    if (alias) requests.push('search?' + query(alias));
+    const artists = new Set([track.artist, alias].filter(Boolean).map(artistKey));
     for (const request of requests) {
       // Main.swift routes these two endpoints through its restricted URLSession bridge.
       const response = await window.fetch('https://lrclib.net/api/' + request);
@@ -121,7 +156,7 @@
       const matches = (Array.isArray(data) ? data : [data]).filter(row =>
         typeof row?.syncedLyrics === 'string' && delta(row) <= 3 &&
         titleKey(row.trackName || row.name) === titleKey(track.title) &&
-        artistKey(row.artistName) === artistKey(track.artist));
+        artists.has(artistKey(row.artistName)));
       matches.sort((a, b) => delta(a) - delta(b));
       for (const row of matches) {
         const lines = parseTimedText(row.syncedLyrics, track.duration);
@@ -174,7 +209,10 @@
 
     function setTrack(event) {
       const title = clean(event.title), artist = clean(event.artist);
+      // An album or genre may arrive after the initial track announcement.
+      media.sceneHints = Array.isArray(event.sceneHints) ? event.sceneHints.filter(s=>typeof s==='string') : [];
       if (title === media.title && artist === media.artist) return;
+      media.songAt = performance.now();
       resetCues(enabled ? 'Waiting for playback' : 'Off');
       Object.assign(media, {title, artist, thumbnail: '', pos: 0, posAt: performance.now(), dur: 0,
         timeline: false, nativeClock: false, nativeKey: '', nativeSampleAt: 0});

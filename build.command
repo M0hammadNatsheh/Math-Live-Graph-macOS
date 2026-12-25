@@ -9,6 +9,7 @@ if ! xcrun --sdk macosx --find swiftc >/dev/null 2>&1; then
 fi
 
 plutil -lint Info.plist
+test -s discord.js || { echo "Missing Discord overlay (discord.js)." >&2; exit 1; }
 minimum=$(plutil -extract LSMinimumSystemVersion raw Info.plist)
 identifier=$(plutil -extract CFBundleIdentifier raw Info.plist)
 name="Math Live Graph.app"
@@ -28,16 +29,16 @@ app="$stage/$name"
 resources="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$resources/Wallpaper"
 cp -X Info.plist "$app/Contents/"
-cp -X settings.html AppIcon.icns "$resources/"
+cp -X settings.html AppIcon.icns LICENSE "$resources/"
 cp -X index.html project.json ./*.js "$resources/Wallpaper/"
 
 xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -O \
     -target "$(uname -m)-apple-macosx$minimum" \
     -module-cache-path "$PWD/build/ModuleCache" \
-    Main.swift -o "$app/Contents/MacOS/MathLiveGraph"
+    Main.swift Discord.swift -o "$app/Contents/MacOS/MathLiveGraph"
 
 codesign --force --sign - --timestamp=none "$app"
-codesign --verify --strict "$app"
+codesign --verify --deep --strict "$app"
 
 # Only replace the old community build after the new bundle has passed verification.
 if [ -d "$output" ]; then

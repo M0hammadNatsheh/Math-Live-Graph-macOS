@@ -1,55 +1,60 @@
 # Math Live Graph for macOS
 
-**Made by [M0hammadnatsheh](https://github.com/M0hammadNatsheh)**
+A live wallpaper that draws your music across the desktop. The waveform follows system audio. With Apple Music or Spotify, the wallpaper can also show cover art, track progress and lyrics.
 
-An animated Mac desktop that responds to your system audio. Start a track in Apple Music or Spotify to see the artwork, colors and timed lyrics when available. The app lives in the menu bar and keeps your desktop icons clickable.
+**[Download the latest release](https://github.com/M0hammadNatsheh/Math-Live-Graph-macOS/releases/latest)** · [Build from source](#build-from-source) · [Discord setup](#discord-setup)
 
-## Original project and credits
+## Getting started
 
-[Hilua_Ghoest](https://steamcommunity.com/sharedfiles/filedetails/?id=3853088521) created **Math Live Graph – Audio Visualizer with Lyrics** for Wallpaper Engine. Thank you for the original idea of bringing music, mathematics and lyrics together on the desktop.
+1. On Apple silicon, unzip the release archive and move **Math Live Graph.app** to Applications. The app is signed locally and has no Apple notarization. If macOS blocks the download or you use an Intel Mac, follow the build instructions below.
+2. Open the app and use the waveform icon in the menu bar to open **Settings**. Allow system audio capture if you want the graph to follow the sound on your Mac.
+3. Start a track. Choose **Cinematic** for animated scenes, **Classic** for the waveform or **Karaoke** to focus on lyrics. **Ambient**, **3D Orbit** and **System Monitor** offer other layouts.
 
-We started by adapting the Workshop wallpaper for a Mac. For this independent, unofficial community edition, we wrote a standalone renderer and playback adapter and kept the macOS features we built along the way. The public code runs without Steam or Wallpaper Engine. The Workshop source, bundled fonts and preview assets are excluded. See the [original Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=3853088521) for the original project.
+Try **Next cinematic scene** to see the glass, code and space sequences. Timed lyric cues can bring in rain, snow, city lights and fireworks. The cue dictionary recognizes English, Arabic, Russian and Japanese. The racing scene uses a procedural wireframe wheel.
 
-## Build and run
+If the graph stays flat, open **Audio Diagnostics** and choose **Start / Reconnect**. To correct a track that is slightly out of sync, use **Lyrics Timing** in the menu bar.
 
-Use macOS 13 or newer with Apple’s Command Line Tools or Xcode and the macOS 14.2 SDK or newer. The build produces an app for the architecture of the Mac running it.
+## Discord setup
 
-1. Download the source ZIP from **Code → Download ZIP** and extract it, or clone this repository.
-2. Open Terminal in the extracted directory. If Apple's developer tools are missing, run `xcode-select --install` first.
-3. Build and open the app.
+Open **Settings → Discord**, choose the features you want and click **Apply**. Both features are optional and turned off on first launch. They use the Discord desktop app on the same Mac.
+
+- **Voice overlay** shows call members at the bottom left. Select the connected server and expand its voice channel in Discord. The app reads the visible voice list and English accessibility labels for speaking, mute and deafen indicators. Names stay on the Mac. In **Privacy & Security**, choose Discord-only access where supported. Use **Preview for 8s** to check placement with sample names.
+- **Music sharing** sends track details, progress and available public artwork to your Discord profile through the desktop connection. For Apple Music, the app looks up artwork in the iTunes catalog using the title and artist. Discord activity privacy settings affect who can see it. Music sharing works independently of the voice permission.
+
+Use **Disconnect** to turn off the integration. No separate reader, bot token or Discord login inside the wallpaper is required.
+
+## Audio and lyrics
+
+Audio analysis runs locally. The app does not save or upload audio recordings. macOS may request screen and system audio recording access for the audio capture framework, and Automation access to read Music or Spotify.
+
+When lyrics are enabled, the app checks Apple Music for local lyrics and can send song metadata to [LRCLIB](https://lrclib.net/) to find synchronized lyrics. Spotify supplies a URL for cover art. Lyrics and artwork availability depend on the recording. Word timing is estimated when only line timestamps are available.
+
+## Build from source
+
+Use macOS 13 or later and Xcode or Apple Command Line Tools with the macOS 14.2 SDK or newer. Run these commands from the extracted repository directory.
 
 ```sh
 sh build.command
 open "build/Math Live Graph.app"
 ```
 
-The build script signs the app locally. It doesn't require an Apple developer account. To keep the app, quit the running copy and drag **Math Live Graph.app** from the build folder into Applications.
+The script builds for the current Mac and verifies the local signature. Quit any other copy before launching a new build. The app uses Swift and WebKit with no third-party packages to install.
 
-## Try it
+### Tests
 
-- Choose **Cinematic** and click **Next cinematic scene** to cycle through glass shatter, a bass-reactive creature, live code that folds into a knot, star flight, wireframe terrain and an eclipse.
-- The creature's two jagged jaw lines and eye trails follow the audio spectrum. Choose **Hardcore** for extra strands and fast, outward-moving waves on each kick.
-- Floating equations drift behind the music. You can toggle them in **Advanced**.
-- Bright beat flashes are off by default. To opt in, open **Advanced → Music and motion**, select **Standard** motion sensitivity and enable **Bright flashes on beats**. Flashes are spaced at least 400 ms apart and suppressed by Reduce Motion. Leave them off if you are sensitive to flashing light.
-- Choose **Classic** for a single wave, **Ambient** for slower movement or **3D Orbit** for rotating rings. **System Monitor** adds live graphs. **Karaoke** highlights each line.
-- All six modes support pop-up lyrics. Cinematic and Karaoke can show a second line beneath them. Use **Lyrics Timing** in the menu bar to move a song by 0.2 seconds at a time.
-- Use **Advanced → Motion sensitivity → Skip full scenes** to avoid the large animated transitions. Rapid motion may be uncomfortable for some viewers.
-
-## What the app reads
-
-macOS may request system audio capture permission and permission to control Music or Spotify. The visualizer analyzes audio locally. It does not save audio or upload recordings. On older systems it uses ScreenCaptureKit for audio capture. The desktop image isn't used for the visualization.
-
-When track information is enabled, the app reads the title, artist, position, duration and available artwork. Spotify artwork loads from the HTTPS URL supplied by the player. With lyrics enabled, the app checks the current Apple Music track’s lyrics field. It uses local timestamps where available. Otherwise it sends song metadata to [LRCLIB](https://lrclib.net/) for a timed match. Local lyric text stays on the Mac. Plain text from Music can appear as roughly timed phrases if no synced match exists. Availability varies by recording. When only line timestamps exist, the app estimates the word timing. Music, album art and lyrics remain the property of their respective owners.
-
-If the waveform is quiet, open **∿ → Audio Diagnostics** to check the audio source. Try **Start / Reconnect** after a permission change. If the player is missing, choose **Connect Song / Lyrics**.
-
-## Development
-
-The Swift host embeds a WebKit view for the renderer and a separate settings window. The app has no package dependencies. Optional tests run with Node.js 20 or newer using simulated playback and a mock canvas.
+The JavaScript tests use Node.js 20 or newer. The Swift test uses a local socket pair and sample voice data, so it can run without a Discord account.
 
 ```sh
 node test-player.cjs
 node test-renderer.cjs
+node test-wheel.cjs
+mkdir -p build
+xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 Discord.swift test-discord.swift -o build/test-discord
+./build/test-discord
 ```
 
-The source for this Mac edition is available under the [MIT License](LICENSE). The license applies to the code and artwork in this repository. It does not cover the original Steam Workshop project or third-party media.
+## Credits and license
+
+Made by [M0hammadnatsheh](https://github.com/M0hammadNatsheh). [Hilua_Ghoest’s Math Live Graph – Audio Visualizer with Lyrics](https://steamcommunity.com/sharedfiles/filedetails/?id=3853088521) inspired this independent, unofficial Mac edition. It runs without Steam or Wallpaper Engine. The original Workshop source, third-party fonts and media are excluded.
+
+The new work in version 2.0.0 is free for personal, noncommercial use. Selling it or using it commercially requires prior written permission from [M0hammadnatsheh](https://github.com/M0hammadNatsheh). The earlier work through [v1.9.2](https://github.com/M0hammadNatsheh/Math-Live-Graph-macOS/tree/v1.9.2) retains its MIT license. See [LICENSE](LICENSE) for both notices.
